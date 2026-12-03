@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainLive test API</title>
+<style>
+body{font:16px system-ui,sans-serif;padding:20px;max-width:560px}
+input,button{width:100%;box-sizing:border-box;font:inherit;padding:12px;margin-bottom:10px}
+.r{padding:10px 0;border-top:1px solid #ccc}
+.ok{color:#0a7d33}.ko{color:#c0242b}
+pre{white-space:pre-wrap;word-break:break-word;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Test de la clé CoinMarketCap</h1>
+<p>Colle ta clé ici. Elle n'est enregistrée nulle part.</p>
+<input id="key" type="password" placeholder="Ta clé API" autocomplete="off">
+<button id="go">Lancer le test</button>
+<div id="out"></div>
+<script>
+var BASE="https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest";
+var out=document.getElementById("out");
+function show(t,ok,d){
+  var e=document.createElement("div");e.className="r";
+  e.innerHTML='<b class="'+(ok?"ok":"ko")+'">'+(ok?"Réussi":"Échec")+"</b> - "+t+"<pre></pre>";
+  e.querySelector("pre").textContent=d;out.appendChild(e);
+}
+async function test(t,c,key){
+  var t0=performance.now();
+  try{
+    var r=await fetch(BASE+"?symbol=BTC,ETH,SOL,BNB,XRP&convert="+c,{headers:{"X-CMC_PRO_API_KEY":key,"Accept":"application/json"}});
+    var ms=Math.round(performance.now()-t0);
+    var j=await r.json();
+    if(!r.ok){show(t,false,"HTTP "+r.status+" : "+(j.status&&j.status.error_message||"erreur"));return;}
+    var q=j.data.BTC[0].quote[c];
+    show(t,true,"BTC = "+q.price.toFixed(2)+" "+c+" ("+ms+" ms)\nMis à jour : "+q.last_updated);
+  }catch(e){
+    show(t,false,e.name+" : "+e.message+"\nSi c'est Failed to fetch, le navigateur bloque l'appel (CORS).");
+  }
+}
+document.getElementById("go").onclick=async function(){
+  var key=document.getElementById("key").value.trim();
+  out.innerHTML="";
+  if(!key){show("Clé manquante",false,"Colle ta clé avant de lancer le test.");return;}
+  await test("Prix en dollars","USD",key);
+  await test("Prix en francs CFA","XOF",key);
+};
+</script>
+</body>
+</html>
