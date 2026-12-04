@@ -5,41 +5,48 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChainLive – Bitcoin en direct</title>
 <style>
-:root{--bg:#050506;--fg:#f4f4f5;--mu:#8b8b93;--up:#2ecc71;--dn:#ff5a5f;--bt:#f7931a;--ln:#1e1e22}
+:root{--bg:#07080a;--fg:#f4f4f5;--mu:#8b8b93;--up:#2ecc71;--dn:#ff5a5f;--bt:#f7931a;--ln:#1b1d22}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .3s}
-body.on.up{box-shadow:inset 0 0 0 6px var(--up)}
-body.on.dn{box-shadow:inset 0 0 0 6px var(--dn)}
-header{display:flex;align-items:center;gap:12px;padding:14px 18px}
-.logo{width:44px;height:44px;perspective:300px}
+html,body{height:100%;background:#000}
+body{display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);overflow:hidden}
+#stage{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);container-type:size;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;transition:box-shadow .3s}
+#stage.on.up{box-shadow:inset 0 0 0 .5cqw var(--up)}
+#stage.on.dn{box-shadow:inset 0 0 0 .5cqw var(--dn)}
+header{display:flex;align-items:center;gap:1.2cqw;padding:1.2cqw 2cqw}
+.logo{width:clamp(34px,4cqw,70px);height:clamp(34px,4cqw,70px);perspective:300px}
 .logo svg{width:100%;height:100%;animation:spin 4s linear infinite}
 @keyframes spin{to{transform:rotateY(360deg)}}
-.brand{font-weight:700;font-size:20px;letter-spacing:.5px}
-#st{color:var(--mu);font-size:13px}
+.brand{font-weight:700;font-size:clamp(16px,2cqw,40px)}
+#st{color:var(--mu);font-size:clamp(11px,1.2cqw,24px)}
 .sp{flex:1}
-.bt{background:none;border:1px solid var(--ln);color:var(--mu);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
-#alert{display:none;margin:0 18px;padding:10px 14px;border-radius:10px;font-weight:700;font-size:clamp(14px,2.4vw,22px)}
+.bt{background:none;border:1px solid var(--ln);color:var(--mu);border-radius:8px;padding:.5cqw 1cqw;font:inherit;font-size:clamp(11px,1.1cqw,22px);cursor:pointer}
+#alert{display:none;margin:0 2cqw;padding:.8cqw 1.4cqw;border-radius:10px;font-weight:700;font-size:clamp(13px,1.8cqw,36px)}
 #alert.up{display:block;background:var(--up);color:#04140a}
 #alert.dn{display:block;background:var(--dn);color:#1a0405}
-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 18px;gap:8px;max-width:1100px;width:100%;margin:0 auto}
-#pr{font-size:clamp(44px,12vw,110px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-#pr.up{color:var(--up)}#pr.dn{color:var(--dn)}
-.sub{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mu);font-size:clamp(14px,2.2vw,22px);font-variant-numeric:tabular-nums}
+#body{flex:1;min-height:0;display:flex;gap:2cqw;padding:0 2cqw 1cqw}
+#left{flex:0 0 38%;display:flex;flex-direction:column;gap:1cqw;min-width:0}
+#right{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#pr{font-size:clamp(40px,8cqw,170px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sub{display:flex;flex-direction:column;gap:.3cqw;color:var(--mu);font-size:clamp(13px,1.8cqw,38px);font-variant-numeric:tabular-nums}
 .up{color:var(--up)}.dn{color:var(--dn)}
-#sent{font-size:clamp(15px,2.4vw,24px);line-height:1.35;max-width:62ch}
-.cw{flex:1;min-height:110px;position:relative}
-svg.ch{width:100%;height:100%;display:block}
-.rg{display:flex;gap:6px;align-items:center;color:var(--mu);font-size:12px}
+#sent{font-size:clamp(13px,1.7cqw,36px);line-height:1.35}
+#minis{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw;margin-top:auto}
+.m{border:1px solid var(--ln);border-radius:10px;padding:.6cqw .9cqw;font-variant-numeric:tabular-nums}
+.m b{display:block;font-size:clamp(11px,1.2cqw,24px);color:var(--mu)}
+.m span{display:block;font-size:clamp(13px,1.9cqw,40px);font-weight:700}
+.m i{font-style:normal;font-size:clamp(11px,1.3cqw,26px)}
+.cw{flex:1;min-height:90px;position:relative;margin-right:clamp(64px,8cqw,170px)}
+svg.ch{position:absolute;inset:0;width:100%;height:100%}
+#yl{position:absolute;inset:0;pointer-events:none}
+#yl span{position:absolute;left:.4cqw;transform:translateY(-100%);color:var(--mu);font-size:clamp(10px,1.1cqw,22px)}
+#dot{position:absolute;right:-.5cqw;width:1cqw;height:1cqw;border-radius:50%;transform:translate(0,-50%);min-width:8px;min-height:8px}
+#pill{position:absolute;left:100%;margin-left:.9cqw;transform:translateY(-50%);padding:.3cqw .8cqw;border-radius:8px;font-weight:700;font-size:clamp(11px,1.4cqw,28px);color:#07080a;white-space:nowrap}
+#xl{display:flex;justify-content:space-between;color:var(--mu);font-size:clamp(10px,1.1cqw,22px);padding-top:.4cqw;margin-right:clamp(64px,8cqw,170px)}
+.rg{display:flex;gap:.5cqw;align-items:center;color:var(--mu);font-size:clamp(10px,1.1cqw,22px);padding-top:.5cqw;flex-wrap:wrap}
 .rg button.on{color:var(--fg);border-color:var(--fg)}
-#minis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 18px;max-width:1100px;width:100%;margin:0 auto}
-.m{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums}
-.m b{display:block;font-size:13px;color:var(--mu)}
-.m span{display:block;font-size:clamp(13px,2.2vw,20px);font-weight:700}
-.m i{font-style:normal;font-size:clamp(11px,1.8vw,15px)}
-footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding:12px 0;background:#0a0a0c}
-#track{display:inline-block;padding-left:100%;animation:tk 60s linear infinite;font-size:clamp(14px,2.4vw,22px)}
-#track span{margin-right:48px}
+footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding:.9cqw 0;background:#0b0c0f}
+#track{display:inline-block;padding-left:100%;animation:tk 60s linear infinite;font-size:clamp(13px,1.8cqw,38px)}
+#track span{margin-right:3cqw}
 @keyframes tk{to{transform:translateX(-100%)}}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
 #ov div{max-width:420px;width:100%}
@@ -47,10 +54,12 @@ footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding
 #ov p{color:var(--mu);font-size:14px;margin-bottom:12px}
 #ov input,#ov button{width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid var(--ln);margin-bottom:10px;background:#111;color:var(--fg)}
 #ov button{background:var(--bt);color:#111;border:0;font-weight:700}
+@media (max-width:700px){#stage{width:100vw;height:100vh}#body{flex-direction:column;overflow:auto}#left{flex:none}.cw{height:200px;flex:none}}
 @media (prefers-reduced-motion:reduce){.logo svg,#track{animation:none}}
 </style>
 </head>
 <body>
+<div id="stage">
 <header>
   <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f7931a"/><text x="32" y="45" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" font-family="Arial,sans-serif">₿</text></svg></div>
   <div><div class="brand">ChainLive</div><div id="st">Démarrage…</div></div>
@@ -59,18 +68,24 @@ footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding
   <button class="bt" id="bKey">Clé</button>
 </header>
 <div id="alert"></div>
-<main>
-  <div id="pr">—</div>
-  <div class="sub"><span id="chg"></span><span id="fcfa"></span></div>
-  <p id="sent"></p>
-  <div class="cw"><svg class="ch" id="ch" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg></div>
-  <div class="rg"><button class="bt on" data-r="3600000">1 h</button><button class="bt" data-r="86400000">24 h</button><button class="bt" data-r="604800000">7 j</button><span id="mm"></span></div>
-</main>
-<section id="minis"></section>
+<div id="body">
+  <section id="left">
+    <div id="pr">—</div>
+    <div class="sub"><span id="chg"></span><span id="fcfa"></span></div>
+    <p id="sent"></p>
+    <div id="minis"></div>
+  </section>
+  <section id="right">
+    <div class="cw"><svg class="ch" id="ch" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg><div id="yl"></div><div id="dot"></div><div id="pill"></div></div>
+    <div id="xl"></div>
+    <div class="rg"><button class="bt on" data-r="3600000">1 h</button><button class="bt" data-r="86400000">24 h</button><button class="bt" data-r="604800000">7 j</button><span id="mm"></span></div>
+  </section>
+</div>
 <footer><div id="track"></div></footer>
+</div>
 <div id="ov"><div>
   <h2>Clé API CoinMarketCap</h2>
-  <p>Ta clé reste dans ce navigateur et n’est jamais envoyée ailleurs qu’à CoinMarketCap.</p>
+  <p>Ta clé reste dans ce navigateur et n’est envoyée qu’à CoinMarketCap.</p>
   <input id="k" type="password" placeholder="Colle ta clé ici" autocomplete="off">
   <button id="kok">Enregistrer et démarrer</button>
 </div></div>
@@ -80,13 +95,12 @@ var REFRESH=60000;
 var XOF_PER_EUR=655.957;
 var ANNONCES=[];
 var ALTS=["ETH","SOL","BNB","XRP"],ALL=["BTC"].concat(ALTS);
-var KEY="",q={},eur=null,dom=null,fg=null,samples=[],range=3600000,lastOk=0,tickN=0,timer=null,alertTimer=null;
+var KEY="",q={},eur=null,dom=null,fg=null,samples=[],hist={m5:[],h1:[]},histOK=null,range=3600000,lastOk=0,tickN=0,timer=null,alertTimer=null;
 var $=function(i){return document.getElementById(i)};
 function nf(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:n>=1000?0:(n>=1?2:4)}).format(n)}
 function pc(n){return (n>=0?"+":"−")+Math.abs(n).toFixed(2).replace(".",",")+" %"}
 function cls(n){return n>=0?"up":"dn"}
-function getKey(){try{return localStorage.getItem("cl_key")||""}catch(e){return ""}}
-function setKey(v){try{localStorage.setItem("cl_key",v)}catch(e){}}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}}
 async function cmc(path,params){
   var r=await fetch(API+path+"?"+new URLSearchParams(params),{headers:{"X-CMC_PRO_API_KEY":KEY,"Accept":"application/json"}});
   var j=await r.json();
@@ -94,9 +108,9 @@ async function cmc(path,params){
   return j.data;
 }
 function showAlert(dir,msg,ms){
-  var a=$("alert");a.className=dir;a.textContent=msg;document.body.className="on "+dir;
+  var a=$("alert"),s=$("stage");a.className=dir;a.textContent=msg;s.className="on "+dir;
   clearTimeout(alertTimer);
-  alertTimer=setTimeout(function(){a.className="";a.textContent="";document.body.className=""},ms);
+  alertTimer=setTimeout(function(){a.className="";a.textContent="";s.className=""},ms);
 }
 function checkShock(){
   var now=Date.now(),s=samples.filter(function(x){return x.t>=now-300000});
@@ -114,27 +128,55 @@ function sentence(){
   if(fg!=null)t+=" Indice peur/avidité : "+fg+".";
   return t;
 }
+async function loadHist(){
+  try{
+    var a=await cmc("/v2/cryptocurrency/quotes/historical",{symbol:"BTC",count:288,interval:"5m",convert:"USD"});
+    var e=a.BTC;e=Array.isArray(e)?e[0]:e;var qs=(e&&e.quotes)||a.quotes||[];
+    hist.m5=qs.map(function(x){return {t:Date.parse(x.timestamp),p:x.quote.USD.price}});
+    var b=await cmc("/v2/cryptocurrency/quotes/historical",{symbol:"BTC",count:168,interval:"1h",convert:"USD"});
+    e=b.BTC;e=Array.isArray(e)?e[0]:e;qs=(e&&e.quotes)||b.quotes||[];
+    hist.h1=qs.map(function(x){return {t:Date.parse(x.timestamp),p:x.quote.USD.price}});
+    histOK=hist.m5.length>2;
+  }catch(x){if(histOK===null)histOK=false}
+}
+function points(){
+  var b=q.BTC,now=Date.now(),base=range>86400000?hist.h1:hist.m5,pts=base.filter(function(x){return x.t>=now-range});
+  if(pts.length<2){
+    pts=[];
+    [[3600000,b.percent_change_1h],[86400000,b.percent_change_24h],[604800000,b.percent_change_7d]].forEach(function(a){
+      if(a[0]<=range&&a[1]!=null)pts.push({t:now-a[0],p:b.price/(1+a[1]/100)});
+    });
+  }
+  var lastT=pts.length?pts[pts.length-1].t:0;
+  samples.forEach(function(s){if(s.t>lastT&&s.t>=now-range)pts.push(s)});
+  pts.push({t:now,p:b.price});
+  return pts.sort(function(x,y){return x.t-y.t});
+}
 function draw(){
   var b=q.BTC;if(!b)return;
-  var now=Date.now(),pts=[];
-  [[3600000,b.percent_change_1h],[86400000,b.percent_change_24h],[604800000,b.percent_change_7d]].forEach(function(a){
-    if(a[0]<=range&&a[1]!=null)pts.push({t:now-a[0],p:b.price/(1+a[1]/100)});
-  });
-  samples.forEach(function(s){if(s.t>=now-range)pts.push(s)});
-  pts.push({t:now,p:b.price});
-  pts.sort(function(x,y){return x.t-y.t});
+  var now=Date.now(),pts=points();
   var lo=Math.min.apply(null,pts.map(function(x){return x.p})),hi=Math.max.apply(null,pts.map(function(x){return x.p}));
-  var pad=(hi-lo)*0.1||hi*0.001;lo-=pad;hi+=pad;
-  var d=pts.map(function(x,i){return (i?"L":"M")+((x.t-(now-range))/range*1000).toFixed(1)+" "+(290-(x.p-lo)/(hi-lo)*280).toFixed(1)}).join(" ");
-  var up=pts[pts.length-1].p>=pts[0].p;
-  $("ch").style.color=up?"var(--up)":"var(--dn)";
-  $("ch").innerHTML='<path d="'+d+' L1000 300 L0 300 Z" fill="currentColor" opacity=".12"/><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
-  $("mm").textContent="  Bas "+nf(lo+pad)+" $ · Haut "+nf(hi-pad)+" $";
+  var pad=(hi-lo)*0.08||hi*0.001;lo-=pad;hi+=pad;
+  var Y=function(p){return (hi-p)/(hi-lo)*100};
+  var d=pts.map(function(x,i){return (i?"L":"M")+((x.t-(now-range))/range*1000).toFixed(1)+" "+Y(x.p).toFixed(2)}).join(" ");
+  var up=pts[pts.length-1].p>=pts[0].p,hex=up?"#2ecc71":"#ff5a5f";
+  var g="";for(var i=0;i<=4;i++)g+='<line x1="0" x2="1000" y1="'+i*25+'" y2="'+i*25+'" stroke="#1b1d22" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+  $("ch").innerHTML='<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+hex+'" stop-opacity=".35"/><stop offset="1" stop-color="'+hex+'" stop-opacity="0"/></linearGradient></defs>'+g+
+    '<path d="'+d+' L1000 100 L0 100 Z" fill="url(#gr)"/><path d="'+d+'" fill="none" stroke="'+hex+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+  var yl="";for(var j=0;j<4;j++)yl+='<span style="top:'+(j*25+22)+'%">'+nf(hi-(hi-lo)*(j*25+25)/100)+' $</span>';
+  $("yl").innerHTML=yl;
+  var y=Y(b.price);
+  $("dot").style.top=y+"%";$("dot").style.background=hex;
+  $("pill").style.top=y+"%";$("pill").style.background=hex;$("pill").textContent=nf(b.price)+" $";
+  var xl="";for(var k=0;k<5;k++){var t=new Date(now-range+range*k/4);
+    xl+="<span>"+(range>86400000?t.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))+"</span>"}
+  $("xl").innerHTML=xl;
+  $("mm").textContent=histOK?"  Historique CoinMarketCap + mesures en direct":"  Historique indisponible : mesures en direct seulement";
 }
 function render(){
   var b=q.BTC;if(!b)return;
   $("pr").textContent=nf(b.price)+" $";$("pr").className=cls(b.percent_change_1h);
-  $("chg").innerHTML='<span class="'+cls(b.percent_change_1h)+'">● '+pc(b.percent_change_1h)+' (1 h)</span> · <span class="'+cls(b.percent_change_24h)+'">'+pc(b.percent_change_24h)+' (24 h)</span>';
+  $("chg").innerHTML='<span class="'+cls(b.percent_change_1h)+'">● '+pc(b.percent_change_1h)+' (1 h)</span><span class="'+cls(b.percent_change_24h)+'">'+pc(b.percent_change_24h)+' (24 h)</span>';
   $("fcfa").textContent=eur?"≈ "+nf(eur*XOF_PER_EUR)+" FCFA":"";
   $("sent").textContent=sentence();
   $("minis").innerHTML=ALTS.map(function(s){var x=q[s];if(!x)return "";
@@ -146,33 +188,37 @@ function render(){
   draw();
 }
 function age(){if(!lastOk)return;var s=Math.round((Date.now()-lastOk)/1000);$("st").textContent="Données CoinMarketCap · mis à jour il y a "+s+" s"}
+function saveSamples(){ls("cl_s",JSON.stringify(samples.slice(-1500).map(function(x){return [x.t,x.p]})))}
 async function tick(){
   try{
     var data=await cmc("/v2/cryptocurrency/quotes/latest",{symbol:ALL.join(","),convert:"USD"});
     ALL.forEach(function(s){var e=data[s];if(e){e=Array.isArray(e)?e[0]:e;q[s]=Object.assign({},e.quote.USD)}});
     samples.push({t:Date.now(),p:q.BTC.price});if(samples.length>3000)samples.shift();
-    lastOk=Date.now();
+    saveSamples();lastOk=Date.now();
     if(eur==null||tickN%5===0){try{var d=await cmc("/v2/cryptocurrency/quotes/latest",{symbol:"BTC",convert:"EUR"});var e=d.BTC;e=Array.isArray(e)?e[0]:e;eur=e.quote.EUR.price}catch(x){}}
     if(tickN%5===0){
       try{var g=await cmc("/v1/global-metrics/quotes/latest",{});dom=g.btc_dominance}catch(x){}
       try{var f=await cmc("/v3/fear-and-greed/latest",{});fg=f.value}catch(x){}
+      if(histOK!==false)await loadHist();
     }
     checkShock();
   }catch(e){$("st").textContent="Connexion impossible : "+e.message+" (nouvelle tentative)"}
   tickN++;render();age();
 }
 function start(){
-  KEY=getKey();
+  KEY=ls("cl_key");
   if(!KEY){$("ov").style.display="flex";return}
+  try{var old=JSON.parse(ls("cl_s")||"[]"),lim=Date.now()-604800000;samples=old.filter(function(x){return x[0]>=lim}).map(function(x){return {t:x[0],p:x[1]}})}catch(e){samples=[]}
   $("ov").style.display="none";
   clearInterval(timer);tick();timer=setInterval(tick,REFRESH);
 }
-$("kok").onclick=function(){var v=$("k").value.trim();if(v){setKey(v);$("k").value="";start()}};
+$("kok").onclick=function(){var v=$("k").value.trim();if(v){ls("cl_key",v);$("k").value="";start()}};
 $("bKey").onclick=function(){clearInterval(timer);$("ov").style.display="flex"};
 $("bTest").onclick=function(){showAlert("up","Choc de marché (test) : le Bitcoin monte de 0,80 % en 5 min",8000)};
 document.querySelectorAll("[data-r]").forEach(function(bn){bn.onclick=function(){
   range=+bn.getAttribute("data-r");
   document.querySelectorAll("[data-r]").forEach(function(o){o.className="bt"+(o===bn?" on":"")});draw()}});
+window.addEventListener("resize",function(){if(q.BTC)draw()});
 setInterval(age,1000);
 start();
 </script>
