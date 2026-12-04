@@ -45,7 +45,7 @@ svg.ch{position:absolute;inset:0;width:100%;height:100%}
 .rg{display:flex;gap:.5cqw;align-items:center;color:var(--mu);font-size:clamp(10px,1.1cqw,22px);padding-top:.5cqw;flex-wrap:wrap}
 .rg button.on{color:var(--fg);border-color:var(--fg)}
 footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding:.9cqw 0;background:#0b0c0f}
-#track{display:inline-block;padding-left:100%;animation:tk 60s linear infinite;font-size:clamp(13px,1.8cqw,38px)}
+#track{display:inline-block;padding-left:100%;animation:tk 30s linear infinite;font-size:clamp(13px,1.8cqw,38px)}
 #track span{margin-right:3cqw}
 @keyframes tk{to{transform:translateX(-100%)}}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
@@ -54,7 +54,7 @@ footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding
 #ov p{color:var(--mu);font-size:14px;margin-bottom:12px}
 #ov input,#ov button{width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid var(--ln);margin-bottom:10px;background:#111;color:var(--fg)}
 #ov button{background:var(--bt);color:#111;border:0;font-weight:700}
-@media (max-width:700px){#stage{width:100vw;height:100vh}#body{flex-direction:column;overflow:auto}#left{flex:none}.cw{height:200px;flex:none}}
+@media (max-width:700px){#stage{width:100vw;height:100dvh}#body{flex-direction:column;overflow:auto}#left{flex:none}.cw{height:200px;flex:none}}
 @media (prefers-reduced-motion:reduce){.logo svg,#track{animation:none}}
 </style>
 </head>
@@ -159,7 +159,7 @@ function draw(){
   var pad=(hi-lo)*0.08||hi*0.001;lo-=pad;hi+=pad;
   var Y=function(p){return (hi-p)/(hi-lo)*100};
   var d=pts.map(function(x,i){return (i?"L":"M")+((x.t-(now-range))/range*1000).toFixed(1)+" "+Y(x.p).toFixed(2)}).join(" ");
-  var up=pts[pts.length-1].p>=pts[0].p,hex=up?"#2ecc71":"#ff5a5f";
+  var pcR=range<=3600000?b.percent_change_1h:(range<=86400000?b.percent_change_24h:b.percent_change_7d),up=pcR>=0,hex=up?"#2ecc71":"#ff5a5f";
   var g="";for(var i=0;i<=4;i++)g+='<line x1="0" x2="1000" y1="'+i*25+'" y2="'+i*25+'" stroke="#1b1d22" stroke-width="1" vector-effect="non-scaling-stroke"/>';
   $("ch").innerHTML='<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+hex+'" stop-opacity=".35"/><stop offset="1" stop-color="'+hex+'" stop-opacity="0"/></linearGradient></defs>'+g+
     '<path d="'+d+' L1000 100 L0 100 Z" fill="url(#gr)"/><path d="'+d+'" fill="none" stroke="'+hex+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
@@ -167,7 +167,7 @@ function draw(){
   $("yl").innerHTML=yl;
   var y=Y(b.price);
   $("dot").style.top=y+"%";$("dot").style.background=hex;
-  $("pill").style.top=y+"%";$("pill").style.background=hex;$("pill").textContent=nf(b.price)+" $";
+  $("pill").style.top=y+"%";$("pill").style.background=hex;$("pill").textContent=nf(b.price)+" $";$("pr").className=up?"up":"dn";
   var xl="";for(var k=0;k<5;k++){var t=new Date(now-range+range*k/4);
     xl+="<span>"+(range>86400000?t.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))+"</span>"}
   $("xl").innerHTML=xl;
@@ -176,13 +176,15 @@ function draw(){
 function render(){
   var b=q.BTC;if(!b)return;
   $("pr").textContent=nf(b.price)+" $";$("pr").className=cls(b.percent_change_1h);
-  $("chg").innerHTML='<span class="'+cls(b.percent_change_1h)+'">● '+pc(b.percent_change_1h)+' (1 h)</span><span class="'+cls(b.percent_change_24h)+'">'+pc(b.percent_change_24h)+' (24 h)</span>';
+  $("chg").innerHTML='<span class="'+cls(b.percent_change_1h)+'">● '+pc(b.percent_change_1h)+' (1 h)</span> · <span class="'+cls(b.percent_change_24h)+'">'+pc(b.percent_change_24h)+' (24 h)</span>';
   $("fcfa").textContent=eur?"≈ "+nf(eur*XOF_PER_EUR)+" FCFA":"";
   $("sent").textContent=sentence();
   $("minis").innerHTML=ALTS.map(function(s){var x=q[s];if(!x)return "";
     return '<div class="m"><b>'+s+'</b><span>'+nf(x.price)+' $</span><i class="'+cls(x.percent_change_1h)+'">● '+pc(x.percent_change_1h)+'</i></div>'}).join("");
   var items=ALL.map(function(s){var x=q[s];return x?'<span>'+s+' '+nf(x.price)+' $ <i class="'+cls(x.percent_change_1h)+'" style="font-style:normal">'+pc(x.percent_change_1h)+'</i></span>':""});
   if(dom!=null)items.push("<span>Dominance BTC "+dom.toFixed(1).replace(".",",")+" %</span>");
+  if(fg!=null)items.push("<span>Peur/avidité "+fg+"</span>");
+  if(eur)items.push("<span>BTC ≈ "+nf(eur*XOF_PER_EUR)+" FCFA</span>");
   ANNONCES.forEach(function(a){items.push("<span><b>"+a+"</b></span>")});
   $("track").innerHTML=items.join("");
   draw();
