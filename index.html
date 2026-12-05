@@ -30,11 +30,13 @@ header{display:flex;align-items:center;gap:1.2cqw;padding:1.2cqw 2cqw}
 .sub{display:flex;flex-direction:column;gap:.3cqw;color:var(--mu);font-size:clamp(13px,1.8cqw,38px);font-variant-numeric:tabular-nums}
 .up{color:var(--up)}.dn{color:var(--dn)}
 #sent{font-size:clamp(13px,1.7cqw,36px);line-height:1.35}
-#minis{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw;margin-top:auto}
-.m{border:1px solid var(--ln);border-radius:10px;padding:.6cqw .9cqw;font-variant-numeric:tabular-nums}
-.m b{display:block;font-size:clamp(11px,1.2cqw,24px);color:var(--mu)}
-.m span{display:block;font-size:clamp(13px,1.9cqw,40px);font-weight:700}
-.m i{font-style:normal;font-size:clamp(11px,1.3cqw,26px)}
+#fgw{margin-top:auto;border:1px solid var(--ln);border-radius:14px;padding:.7cqw 1cqw .6cqw;display:flex;flex-direction:column;align-items:center;background:#0b0c0f;min-height:0}
+.ft{font-size:clamp(10px,1.1cqw,22px);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#fgs{width:100%;height:auto;max-height:clamp(100px,10.5cqw,230px)}
+.fv{display:flex;align-items:baseline;gap:.8cqw}
+.fv b{font-size:clamp(26px,3.4cqw,72px);line-height:1}
+.fv span{font-size:clamp(12px,1.4cqw,28px);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.fs{font-size:clamp(10px,.95cqw,19px);color:var(--mu);padding-top:.2cqw}
 .cw{flex:1;min-height:90px;position:relative;margin-right:clamp(64px,8cqw,170px)}
 svg.ch{position:absolute;inset:0;width:100%;height:100%}
 #yl{position:absolute;inset:0;pointer-events:none}
@@ -54,7 +56,7 @@ footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding
 #ov p{color:var(--mu);font-size:14px;margin-bottom:12px}
 #ov input,#ov button{width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid var(--ln);margin-bottom:10px;background:#111;color:var(--fg)}
 #ov button{background:var(--bt);color:#111;border:0;font-weight:700}
-@media (max-width:700px){#stage{width:100vw;height:100dvh}#body{flex-direction:column;overflow:auto}#left{flex:none}.cw{height:200px;flex:none}}
+@media (max-width:700px){#stage{width:100vw;height:100dvh}#body{flex-direction:column;overflow:auto}#left{display:contents}#pr{order:1}.sub{order:2}#sent{order:3}#right{order:4;flex:none}#fgw{order:5;margin-top:0}.cw{height:200px;flex:none}#fgs{max-height:120px}}
 @media (prefers-reduced-motion:reduce){.logo svg,#track{animation:none}}
 </style>
 </head>
@@ -73,7 +75,7 @@ footer{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding
     <div id="pr">—</div>
     <div class="sub"><span id="chg"></span><span id="fcfa"></span></div>
     <p id="sent"></p>
-    <div id="minis"></div>
+    <div id="fgw"><div class="ft">Indice peur &amp; avidité</div><svg id="fgs" viewBox="0 0 200 108" aria-hidden="true"></svg><div class="fv"><b id="fgv">—</b><span id="fgl"></span></div><div class="fs" id="fgsrc"></div></div>
   </section>
   <section id="right">
     <div class="cw"><svg class="ch" id="ch" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg><div id="yl"></div><div id="dot"></div><div id="pill"></div></div>
@@ -95,7 +97,7 @@ var REFRESH=60000;
 var XOF_PER_EUR=655.957;
 var ANNONCES=[];
 var ALTS=["ETH","SOL","BNB","XRP"],ALL=["BTC"].concat(ALTS);
-var KEY="",q={},eur=null,dom=null,fg=null,samples=[],hist={m5:[],h1:[]},histOK=null,range=3600000,lastOk=0,tickN=0,timer=null,alertTimer=null;
+var KEY="",q={},eur=null,dom=null,fg=null,fgInfo={},samples=[],hist={m5:[],h1:[]},histOK=null,range=3600000,lastOk=0,tickN=0,timer=null,alertTimer=null;
 var $=function(i){return document.getElementById(i)};
 function nf(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:n>=1000?0:(n>=1?2:4)}).format(n)}
 function pc(n){return (n>=0?"+":"−")+Math.abs(n).toFixed(2).replace(".",",")+" %"}
@@ -125,7 +127,7 @@ function sentence(){
   var ups=ALTS.filter(function(s){return q[s]&&q[s].percent_change_1h>=0}).length;
   t+=ups+" altcoin"+(ups>1?"s":"")+" sur 4 en hausse sur 1 h.";
   if(dom!=null)t+=" Dominance du BTC : "+dom.toFixed(1).replace(".",",")+" %.";
-  if(fg!=null)t+=" Indice peur/avidité : "+fg+".";
+  if(fg!=null)t+=" Indice CMC peur/avidité : "+fg+".";
   return t;
 }
 async function loadHist(){
@@ -173,17 +175,31 @@ function draw(){
   $("xl").innerHTML=xl;
   $("mm").textContent=histOK?"  Historique CoinMarketCap + mesures en direct":"  Historique indisponible : mesures en direct seulement";
 }
+var FGC=["#e5484d","#f5a524","#9aa0a6","#5fd38d","#1faa59"],FGB=[0,25,45,55,75,100],FGN=["Peur extrême","Peur","Neutre","Avidité","Avidité extrême"],FGM={"extreme fear":0,"fear":1,"neutral":2,"greed":3,"extreme greed":4};
+function pt(a,r){return [100+r*Math.cos(a*Math.PI/180),100-r*Math.sin(a*Math.PI/180)]}
+function seg(a0,a1,r){var p=pt(a0,r),e=pt(a1,r);return "M"+p[0].toFixed(1)+" "+p[1].toFixed(1)+" A"+r+" "+r+" 0 0 1 "+e[0].toFixed(1)+" "+e[1].toFixed(1)}
+function drawFG(){
+  var v=fg,idx=-1,s="";
+  if(v!=null){idx=v<25?0:v<45?1:v<55?2:v<75?3:4;var m=FGM[String(fgInfo.c||"").toLowerCase()];if(m!=null)idx=m}
+  for(var i=0;i<5;i++){var a0=180-FGB[i]*1.8-(i?1.2:0),a1=180-FGB[i+1]*1.8+(i<4?1.2:0);
+    s+='<path d="'+seg(a0,a1,80)+'" fill="none" stroke="'+FGC[i]+'" stroke-width="13" opacity="'+(i===idx?1:.28)+'"/>'}
+  if(v!=null){var p=pt(180-v*1.8,62);s+='<line x1="100" y1="100" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#f4f4f5" stroke-width="4" stroke-linecap="round"/>'}
+  s+='<circle cx="100" cy="100" r="6" fill="#f4f4f5"/>';
+  $("fgs").innerHTML=s;
+  $("fgv").textContent=v!=null?v:"—";$("fgv").style.color=idx>=0?FGC[idx]:"";
+  $("fgl").textContent=idx>=0?FGN[idx]:"Indisponible";$("fgl").style.color=idx>=0?FGC[idx]:"";
+  $("fgsrc").textContent="Source : CoinMarketCap"+(fgInfo.t?" · actualisé "+new Date(fgInfo.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"");
+}
 function render(){
   var b=q.BTC;if(!b)return;
   $("pr").textContent=nf(b.price)+" $";$("pr").className=cls(b.percent_change_1h);
   $("chg").innerHTML='<span class="'+cls(b.percent_change_1h)+'">● '+pc(b.percent_change_1h)+' (1 h)</span> · <span class="'+cls(b.percent_change_24h)+'">'+pc(b.percent_change_24h)+' (24 h)</span>';
   $("fcfa").textContent=eur?"≈ "+nf(eur*XOF_PER_EUR)+" FCFA":"";
   $("sent").textContent=sentence();
-  $("minis").innerHTML=ALTS.map(function(s){var x=q[s];if(!x)return "";
-    return '<div class="m"><b>'+s+'</b><span>'+nf(x.price)+' $</span><i class="'+cls(x.percent_change_1h)+'">● '+pc(x.percent_change_1h)+'</i></div>'}).join("");
+  drawFG();
   var items=ALL.map(function(s){var x=q[s];return x?'<span>'+s+' '+nf(x.price)+' $ <i class="'+cls(x.percent_change_1h)+'" style="font-style:normal">'+pc(x.percent_change_1h)+'</i></span>':""});
   if(dom!=null)items.push("<span>Dominance BTC "+dom.toFixed(1).replace(".",",")+" %</span>");
-  if(fg!=null)items.push("<span>Peur/avidité "+fg+"</span>");
+  if(fg!=null)items.push("<span>Peur/avidité CMC "+fg+"</span>");
   if(eur)items.push("<span>BTC ≈ "+nf(eur*XOF_PER_EUR)+" FCFA</span>");
   ANNONCES.forEach(function(a){items.push("<span><b>"+a+"</b></span>")});
   $("track").innerHTML=items.join("");
@@ -200,7 +216,7 @@ async function tick(){
     if(eur==null||tickN%5===0){try{var d=await cmc("/v2/cryptocurrency/quotes/latest",{symbol:"BTC",convert:"EUR"});var e=d.BTC;e=Array.isArray(e)?e[0]:e;eur=e.quote.EUR.price}catch(x){}}
     if(tickN%5===0){
       try{var g=await cmc("/v1/global-metrics/quotes/latest",{});dom=g.btc_dominance}catch(x){}
-      try{var f=await cmc("/v3/fear-and-greed/latest",{});fg=f.value}catch(x){}
+      try{var f=await cmc("/v3/fear-and-greed/latest",{});fg=Math.round(f.value);fgInfo={c:f.value_classification,t:Date.parse(f.update_time)||Date.now()}}catch(x){}
       if(histOK!==false)await loadHist();
     }
     checkShock();
@@ -222,7 +238,8 @@ document.querySelectorAll("[data-r]").forEach(function(bn){bn.onclick=function()
   document.querySelectorAll("[data-r]").forEach(function(o){o.className="bt"+(o===bn?" on":"")});draw()}});
 window.addEventListener("resize",function(){if(q.BTC)draw()});
 setInterval(age,1000);
+drawFG();
 start();
 </script>
 </body>
-</html>
+         </html>
